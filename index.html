@@ -1,0 +1,1253 @@
+<!DOCTYPE html>
+<html lang="gu">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="color-scheme" content="dark" />
+  <title>સ્વપભૂમિ (SwapBhumi) — Final App</title>
+  <style>
+    :root {
+      --bg-navy: #070d19;
+      --bg-card: #0e182d;
+      --bg-elev: #14223e;
+      --border: rgba(148, 163, 184, 0.22);
+      --gold: #f5b942;
+      --gold-bright: #ffd36e;
+      --cyan: #22d3ee;
+      --emerald: #34d399;
+      --rose: #fb7185;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; min-width: 0; }
+
+    html, body {
+      margin: 0; padding: 0; width: 100%; height: 100dvh; overflow: hidden;
+      font-family: "Noto Sans Gujarati", "Inter", system-ui, sans-serif;
+      background: var(--bg-navy); color: var(--text); color-scheme: dark;
+    }
+
+    .app-shell {
+      width: 100%; height: 100dvh; display: flex; flex-direction: column;
+      background: radial-gradient(circle at 50% 0%, #172b52 0%, var(--bg-navy) 60%, #04070f 100%);
+      padding-top: var(--safe-top);
+    }
+
+    .app-header {
+      display: none; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 10px 14px; background: rgba(10, 19, 36, 0.97);
+      border-bottom: 1px solid var(--border); flex-shrink: 0; z-index: 15;
+    }
+    .app-header.active { display: flex; }
+
+    .brand-left { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; }
+    .brand-badge {
+      width: 34px; height: 34px; border-radius: 11px;
+      background: linear-gradient(135deg, var(--gold), var(--cyan));
+      color: #061020; font-weight: 900; font-size: 15px;
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .brand-title { font-size: 14px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .brand-sub { font-size: 10px; color: var(--cyan); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .header-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .icon-btn {
+      position: relative; width: 34px; height: 34px; border-radius: 12px;
+      border: 1px solid var(--border); background: var(--bg-card); color: var(--text);
+      display: flex; align-items: center; justify-content: center; cursor: pointer;
+    }
+    .notif-dot { position: absolute; top: 7px; right: 7px; width: 7px; height: 7px; border-radius: 50%; background: var(--gold); }
+
+    .screen {
+      display: none; flex: 1; overflow-y: auto; overflow-x: hidden;
+      padding: 12px 14px 20px; scrollbar-width: none;
+    }
+    .screen::-webkit-scrollbar { display: none; }
+    .screen.active { display: block; }
+
+    /* Welcome Screen */
+    #screen-welcome {
+      display: none; flex-direction: column; align-items: center; justify-content: space-between;
+      text-align: center; padding: 16px 20px calc(22px + var(--safe-bottom));
+      background:
+        radial-gradient(circle at 50% 26%, rgba(34, 211, 238, 0.16), transparent 52%),
+        linear-gradient(180deg, #0e1d38 0%, #070d19 65%, #050912 100%);
+    }
+    #screen-welcome.active { display: flex; }
+
+    .welcome-top { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .welcome-brand-mini { font-size: 12px; font-weight: 800; color: var(--text); }
+    .welcome-pill {
+      font-size: 11px; font-weight: 700; padding: 5px 11px; border-radius: 999px;
+      background: rgba(34, 211, 238, 0.14); border: 1px solid rgba(34, 211, 238, 0.35); color: var(--cyan);
+    }
+    .welcome-hero { display: flex; flex-direction: column; align-items: center; margin: auto 0; }
+
+    .ring-wrap { position: relative; width: 146px; height: 146px; margin-bottom: 14px; display: flex; align-items: center; justify-content: center; }
+    .ring-outer { position: absolute; inset: 0; border-radius: 50%; border: 3.5px solid transparent; border-top-color: var(--gold); border-right-color: var(--cyan); animation: spinRing 3.2s linear infinite; }
+    .ring-inner { position: absolute; inset: 11px; border-radius: 50%; border: 2px dashed rgba(255, 211, 110, 0.55); animation: spinRing 5.5s linear infinite reverse; }
+    .monogram {
+      width: 104px; height: 104px; border-radius: 50%;
+      background: linear-gradient(145deg, rgba(245, 185, 66, 0.24), rgba(14, 24, 45, 0.96), rgba(34, 211, 238, 0.2));
+      border: 1.5px solid rgba(245, 185, 66, 0.62); display: flex; flex-direction: column; align-items: center; justify-content: center;
+      box-shadow: 0 0 32px rgba(245, 185, 66, 0.22);
+    }
+    .monogram .gu { font-size: 33px; font-weight: 900; color: var(--gold-bright); line-height: 1; }
+    .monogram .en { font-size: 9px; letter-spacing: 1.2px; color: var(--cyan); font-weight: 800; margin-top: 3px; }
+    @keyframes spinRing { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+    .welcome-pills { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: 10px; }
+    .welcome-pill-sm {
+      font-size: 10.5px; font-weight: 700; padding: 4px 10px; border-radius: 999px;
+      background: rgba(14, 24, 45, 0.9); border: 1px solid rgba(245, 185, 66, 0.35); color: var(--gold-bright);
+    }
+    .welcome-bottom { width: 100%; max-width: 420px; }
+    .welcome-cta {
+      width: 100%; padding: 14px 16px; border: none; border-radius: 16px;
+      background: linear-gradient(135deg, var(--gold), var(--gold-bright), var(--cyan));
+      color: #061020; font-size: 14px; font-weight: 900; cursor: pointer;
+    }
+
+    /* Dark Custom Picker Controls */
+    .dark-picker-btn {
+      width: 100%; padding: 9px 11px; border-radius: 12px;
+      border: 1px solid rgba(34, 211, 238, 0.38); background: #091326;
+      color: var(--text); font-size: 11.5px; font-weight: 700; font-family: inherit;
+      display: flex; align-items: center; justify-content: space-between; gap: 6px; cursor: pointer;
+    }
+    .dark-picker-btn.compact { width: auto; min-width: 96px; padding: 6px 10px; color: var(--cyan); font-weight: 800; }
+    .picker-search {
+      width: 100%; padding: 9px 12px; border-radius: 12px;
+      border: 1px solid var(--border); background: #081020; color: var(--text);
+      font-size: 12px; font-family: inherit; margin-bottom: 8px;
+    }
+    .picker-list { display: flex; flex-direction: column; gap: 6px; }
+    .picker-option {
+      width: 100%; padding: 11px 13px; border-radius: 13px;
+      border: 1px solid var(--border); background: var(--bg-card); color: var(--text);
+      font-size: 12.5px; font-weight: 700; font-family: inherit;
+      display: flex; align-items: center; justify-content: space-between; cursor: pointer;
+    }
+    .picker-option.active { border-color: var(--gold); background: rgba(245, 185, 66, 0.14); color: var(--gold-bright); }
+
+    .row-gap { display: flex; gap: 8px; width: 100%; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+    .field-label { display: block; font-size: 10.5px; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
+    .input, .textarea {
+      width: 100%; padding: 9px 11px; border-radius: 12px;
+      border: 1px solid var(--border); background: #081020; color: var(--text);
+      font-size: 12px; font-family: inherit;
+    }
+
+    .photo-picker {
+      border: 1.5px dashed rgba(245, 185, 66, 0.45); border-radius: 12px;
+      padding: 10px; text-align: center; background: #081020; cursor: pointer;
+    }
+    .photo-picker img { max-width: 100%; max-height: 150px; border-radius: 10px; margin-top: 8px; display: none; object-fit: cover; }
+
+    .chips-scroll { display: flex; gap: 6px; overflow-x: auto; padding: 8px 0 4px; scrollbar-width: none; }
+    .chips-scroll::-webkit-scrollbar { display: none; }
+    .chip {
+      flex: 0 0 auto; padding: 6px 12px; border-radius: 999px;
+      border: 1px solid var(--border); background: var(--bg-card); color: #cbd5e1;
+      font-size: 11px; font-weight: 700; cursor: pointer;
+    }
+    .chip.active { background: var(--gold); color: #071020; border-color: var(--gold); }
+
+    .card {
+      background: var(--bg-card); border: 1px solid var(--border); border-radius: 18px;
+      padding: 13px; margin-top: 10px; cursor: pointer;
+    }
+    .card.boosted { border-color: var(--gold); background: linear-gradient(160deg, rgba(245,185,66,0.13), var(--bg-card) 48%); }
+    .card.sponsor-card { border-color: rgba(34,211,238,0.55); cursor: default; }
+    .card-photo { width: 100%; height: 148px; object-fit: cover; border-radius: 12px; margin-bottom: 8px; border: 1px solid var(--border); }
+
+    .badge-row { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 6px; }
+    .badge { font-size: 10px; font-weight: 800; padding: 2px 8px; border-radius: 999px; }
+    .badge-promoted { background: linear-gradient(135deg, var(--gold), var(--cyan)); color: #061020; }
+    .badge-sponsor { background: rgba(34,211,238,0.2); color: var(--cyan); }
+    .badge-demand { background: rgba(245,185,66,0.2); color: var(--gold-bright); }
+    .badge-cyan { background: rgba(34,211,238,0.16); color: var(--cyan); }
+    .badge-slate { background: rgba(148,163,184,0.16); color: #e2e8f0; }
+
+    .owner-row { display: flex; align-items: center; gap: 7px; margin-bottom: 7px; font-size: 11px; color: #cbd5e1; }
+    .owner-avatar {
+      width: 26px; height: 26px; border-radius: 50%; object-fit: cover;
+      background: var(--bg-elev); border: 1px solid rgba(245,185,66,0.45);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 10px; font-weight: 800; color: var(--gold-bright); flex-shrink: 0;
+    }
+    .profile-avatar-lg {
+      width: 52px; height: 52px; border-radius: 50%; object-fit: cover;
+      background: var(--bg-elev); border: 2px solid var(--gold);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px; font-weight: 900; color: var(--gold-bright); flex-shrink: 0;
+    }
+    .blue-tick { display: inline-flex; align-items: center; justify-content: center; width: 15px; height: 15px; border-radius: 50%; background: #38bdf8; color: #041220; font-size: 10px; font-weight: 900; }
+
+    .card-top { display: flex; justify-content: space-between; gap: 10px; }
+    .card-title { margin: 0; font-size: 14px; font-weight: 800; }
+    .card-loc { margin: 4px 0 0; font-size: 11px; color: var(--muted); }
+    .card-price { font-size: 13px; font-weight: 900; color: var(--gold-bright); text-align: right; }
+
+    .ratio-box { margin-top: 9px; padding: 7px 9px; border-radius: 12px; background: #081020; }
+    .ratio-labels { display: flex; justify-content: space-between; font-size: 10.5px; font-weight: 700; margin-bottom: 4px; }
+    .ratio-bar { height: 6px; border-radius: 999px; background: #1e293b; overflow: hidden; display: flex; }
+    .ratio-swap { background: var(--gold); }
+    .ratio-cash { background: var(--cyan); }
+
+    .card-actions { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 6px; margin-top: 10px; }
+    .mini-btn { padding: 7px 4px; border-radius: 11px; border: 1px solid var(--border); background: var(--bg-elev); color: var(--text); font-size: 10.5px; font-weight: 700; cursor: pointer; }
+    .mini-btn.danger { border-color: rgba(251,113,133,0.5); color: #fecdd3; background: rgba(251,113,133,0.14); }
+
+    .panel { background: var(--bg-card); border: 1px solid var(--border); border-radius: 18px; padding: 13px; margin-bottom: 10px; }
+    .panel-title { font-size: 13px; font-weight: 800; color: var(--gold-bright); margin: 0 0 8px; }
+    .btn-primary { width: 100%; padding: 11px 14px; border: none; border-radius: 13px; background: linear-gradient(135deg, var(--gold), var(--cyan)); color: #061020; font-size: 12.5px; font-weight: 900; cursor: pointer; }
+    .btn-secondary { width: 100%; padding: 10px 12px; border-radius: 13px; border: 1px solid rgba(245,185,66,0.45); background: rgba(245,185,66,0.14); color: var(--gold-bright); font-size: 12px; font-weight: 800; cursor: pointer; }
+
+    .bottom-nav {
+      display: none; grid-template-columns: repeat(5, minmax(0,1fr)); align-items: center;
+      background: #091223; border-top: 1px solid var(--border);
+      padding: 6px 4px calc(8px + var(--safe-bottom)); flex-shrink: 0;
+    }
+    .bottom-nav.active { display: grid; }
+    .nav-item { background: none; border: none; color: var(--muted); font-size: 10px; font-weight: 700; display: flex; flex-direction: column; align-items: center; gap: 2px; cursor: pointer; }
+    .nav-item.active { color: var(--gold-bright); }
+    .nav-plus-box { width: 38px; height: 38px; border-radius: 12px; background: linear-gradient(135deg, var(--gold), var(--cyan)); color: #061020; font-size: 22px; font-weight: 900; display: flex; align-items: center; justify-content: center; }
+
+    .stories { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 6px; scrollbar-width: none; }
+    .stories::-webkit-scrollbar { display: none; }
+    .story { display: flex; flex-direction: column; align-items: center; gap: 4px; flex-shrink: 0; cursor: pointer; }
+    .story-ring { width: 50px; height: 50px; border-radius: 50%; padding: 2px; background: linear-gradient(135deg, var(--gold), var(--cyan)); }
+    .story-inner { width: 100%; height: 100%; border-radius: 50%; background: var(--bg-navy); display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 800; overflow: hidden; }
+
+    .toast {
+      position: fixed; top: calc(56px + var(--safe-top)); left: 50%; transform: translateX(-50%);
+      width: calc(100% - 28px); max-width: 420px; padding: 10px 14px; border-radius: 14px;
+      background: rgba(11,20,38,0.97); border: 1px solid var(--gold); color: var(--gold-bright);
+      font-size: 11.5px; font-weight: 700; text-align: center; z-index: 80; display: none;
+    }
+    .toast.show { display: block; }
+
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(2,6,15,0.84); display: none; align-items: flex-end; z-index: 70; }
+    .modal-backdrop.open { display: flex; }
+    .modal-sheet { width: 100%; max-height: 86dvh; overflow-y: auto; background: #0d182d; border-top: 1px solid rgba(245,185,66,0.45); border-radius: 24px 24px 0 0; padding: 16px 16px calc(22px + var(--safe-bottom)); }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .modal-title { margin: 0; font-size: 15px; font-weight: 900; color: var(--gold-bright); }
+    .close-btn { background: none; border: none; color: var(--muted); font-size: 18px; cursor: pointer; }
+    .chat-box { max-height: 240px; overflow-y: auto; display: flex; flex-direction: column; gap: 7px; padding: 10px; border-radius: 14px; background: #070e1c; margin-bottom: 10px; }
+    .bubble { max-width: 82%; padding: 8px 11px; border-radius: 13px; font-size: 12px; }
+    .bubble.me { align-self: flex-end; background: var(--gold); color: #071020; font-weight: 700; }
+    .bubble.them { align-self: flex-start; background: var(--bg-elev); }
+
+    .admin-row { padding: 10px; border-radius: 13px; background: #081020; border: 1px solid var(--border); margin-bottom: 8px; }
+    .meta-note { font-size: 11px; color: var(--muted); line-height: 1.5; }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <div class="toast" id="toastBox"></div>
+
+    <header class="app-header" id="appHeader">
+      <div class="brand-left">
+        <div class="brand-badge" id="headerBadge">સ્વ</div>
+        <div style="min-width:0;">
+          <div class="brand-title" id="headerTitle">માર્કેટપ્લેસ</div>
+          <div class="brand-sub" id="headerSub">રાજકોટ • પ્લાન: Basic</div>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button type="button" class="dark-picker-btn compact" id="globalDistrictBtn" onclick="openPicker('district','global')">
+          <span id="globalDistrictLabel">રાજકોટ</span><span>▾</span>
+        </button>
+        <button type="button" class="icon-btn" onclick="openNotificationsSheet()" title="નોટિફિકેશન">🔔<span class="notif-dot"></span></button>
+        <button type="button" class="icon-btn" onclick="refreshCurrentFeed()" title="રિફ્રેશ">↻</button>
+      </div>
+    </header>
+
+    <!-- 1. WELCOME -->
+    <section class="screen active" id="screen-welcome">
+      <div class="welcome-top">
+        <div class="welcome-brand-mini">SwapBhumi</div>
+        <div class="welcome-pill">એક્સચેન્જ &amp; ટ્રેડ નેટવર્ક</div>
+      </div>
+      <div class="welcome-hero">
+        <div class="ring-wrap">
+          <div class="ring-outer"></div>
+          <div class="ring-inner"></div>
+          <div class="monogram">
+            <div class="gu" id="welcomeGu">સ્વ</div>
+            <div class="en" id="welcomeEn">SWAPBHUMI</div>
+          </div>
+        </div>
+        <h1 style="margin:0;font-size:23px;font-weight:900;" id="welcomeTitle">સ્વપભૂમિ (SwapBhumi)</h1>
+        <p style="margin:7px auto 0;max-width:320px;font-size:12.5px;color:#cbd5e1;line-height:1.55;">
+          મિલકત અને જમીનના બદલા, રોકડા અને સુરક્ષિત ઇન-એપ સંવાદ. ફોન નંબર જાહેર થતો નથી.
+        </p>
+        <div class="welcome-pills">
+          <span class="welcome-pill-sm">33 જિલ્લા</span>
+          <span class="welcome-pill-sm">બદલા + રોકડા</span>
+          <span class="welcome-pill-sm">ફોન ગુપ્ત</span>
+        </div>
+      </div>
+      <div class="welcome-bottom">
+        <button type="button" class="welcome-cta" onclick="switchScreen('marketplace')">[ માર્કેટપ્લેસમાં જાઓ ]</button>
+        <button type="button" onclick="openPrivacyModal()" style="margin-top:12px;background:none;border:none;color:var(--muted);font-size:12px;text-decoration:underline;cursor:pointer;">Privacy Policy &amp; Data Safety</button>
+      </div>
+    </section>
+
+    <!-- 2. MARKETPLACE (District only; NO Taluka filter) -->
+    <section class="screen" id="screen-marketplace">
+      <div class="row-gap">
+        <input type="text" class="input" id="marketSearch" oninput="renderMarketplace()" placeholder="વિસ્તાર, તાલુકો, ગામ અથવા મિલકત શોધો..." />
+        <button type="button" class="dark-picker-btn compact" onclick="openPicker('offer','market')">
+          <span id="marketOfferLabel">બધા</span><span>▾</span>
+        </button>
+      </div>
+      <div class="chips-scroll" id="marketCategoryChips"></div>
+      <div id="marketSponsorSlot"></div>
+      <div id="marketFeed"></div>
+    </section>
+
+    <!-- 3. LAND (District + Taluka + Law + Road — ALL custom dark pickers) -->
+    <section class="screen" id="screen-land">
+      <div class="panel">
+        <div class="panel-title">વેચાણ જમીન ફિલ્ટર્સ</div>
+        <div class="grid-2" style="margin-bottom:8px;">
+          <button type="button" class="dark-picker-btn" onclick="openPicker('district','land')">
+            <span id="landDistrictLabel">જિલ્લો: રાજકોટ</span><span>▾</span>
+          </button>
+          <button type="button" class="dark-picker-btn" onclick="openPicker('taluka','land')">
+            <span id="landTalukaLabel">તાલુકો: બધા</span><span>▾</span>
+          </button>
+        </div>
+        <div class="grid-2">
+          <button type="button" class="dark-picker-btn" onclick="openPicker('law','land')">
+            <span id="landLawLabel">કાયદા પ્રકાર: બધા</span><span>▾</span>
+          </button>
+          <button type="button" class="dark-picker-btn" onclick="openPicker('road','land')">
+            <span id="landRoadLabel">રોડ અંતર: બધા</span><span>▾</span>
+          </button>
+        </div>
+      </div>
+      <div id="landSponsorSlot"></div>
+      <div id="landFeed"></div>
+    </section>
+
+    <!-- 4. POST (NO phone field; ALL pickers dark custom sheets) -->
+    <section class="screen" id="screen-post">
+      <div class="panel">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <h3 class="panel-title" style="margin:0;">નવી પોસ્ટ સબમિટ કરો</h3>
+          <span class="badge badge-demand" id="postQuotaBadge">Basic • 20/મહિને</span>
+        </div>
+        <div class="grid-2" style="margin-bottom:10px;">
+          <button type="button" class="chip active" id="modeMarketBtn" onclick="setPostMode('market')">માર્કેટપ્લેસ</button>
+          <button type="button" class="chip" id="modeLandBtn" onclick="setPostMode('land')">વેચાણ જમીન</button>
+        </div>
+        <form onsubmit="submitNewPost(event)" style="display:flex;flex-direction:column;gap:8px;">
+          <input type="text" class="input" id="postTitle" required placeholder="શીર્ષક" />
+
+          <div class="grid-2" id="marketFieldsRow">
+            <button type="button" class="dark-picker-btn" onclick="openPicker('category','post')"><span id="postCategoryLabel">બદલાની પ્રોપર્ટી</span><span>▾</span></button>
+            <button type="button" class="dark-picker-btn" onclick="openPicker('deal','post')"><span id="postDealLabel">ઓફર</span><span>▾</span></button>
+          </div>
+
+          <div id="landLawRow" style="display:none;">
+            <button type="button" class="dark-picker-btn" onclick="openPicker('postLaw','post')"><span id="postLandLawLabel">શ્રી સરકાર</span><span>▾</span></button>
+          </div>
+
+          <div class="grid-3">
+            <button type="button" class="dark-picker-btn" onclick="openPicker('district','post')"><span id="postDistrictLabel">રાજકોટ</span><span>▾</span></button>
+            <button type="button" class="dark-picker-btn" onclick="openPicker('taluka','post')"><span id="postTalukaLabel">જસદણ</span><span>▾</span></button>
+            <button type="button" class="dark-picker-btn" onclick="openPicker('village','post')"><span id="postVillageLabel">ભાડલા</span><span>▾</span></button>
+          </div>
+
+          <div class="grid-2" id="landMeasureRow" style="display:none;">
+            <input type="text" class="input" id="postMeasure" placeholder="માપ (દા.ત. 12)" />
+            <button type="button" class="dark-picker-btn" onclick="openPicker('unit','post')"><span id="postUnitLabel">વીઘા</span><span>▾</span></button>
+          </div>
+
+          <div class="grid-3" id="marketRatioRow">
+            <div><label class="field-label">બદલો (%)</label><input type="number" class="input" id="postSwapPct" min="0" max="100" value="50" oninput="syncCash()" /></div>
+            <div><label class="field-label">રોકડ (%)</label><input type="number" class="input" id="postCashPct" value="50" readonly /></div>
+            <div><label class="field-label">કિંમત (₹)</label><input type="text" class="input" id="postMarketPrice" placeholder="₹ લાખ / કરોડ" /></div>
+          </div>
+
+          <div class="grid-2" id="landSwapRow" style="display:none;">
+            <button type="button" class="dark-picker-btn" onclick="openPicker('swapYn','post')"><span id="postLandSwapLabel">બદલો: હા</span><span>▾</span></button>
+            <input type="text" class="input" id="postLandPrice" placeholder="કિંમત ₹ લાખ / કરોડ" />
+          </div>
+
+          <div id="landRoadRow" style="display:none;">
+            <button type="button" class="dark-picker-btn" onclick="openPicker('postRoad','post')"><span id="postRoadLabel">રોડ ટચ / પેલું ખેતર</span><span>▾</span></button>
+          </div>
+
+          <div>
+            <label class="field-label">પ્રોપર્ટીનો સિંગલ ફોટો</label>
+            <div class="photo-picker" onclick="document.getElementById('postPhotoInput').click()">
+              <input type="file" id="postPhotoInput" accept="image/*" style="display:none;" onchange="handlePostPhotoChange(event)" />
+              <div id="photoPickerHint" style="font-size:11.5px;color:var(--muted);">ફોટો પસંદ કરવા અહીં ટૅપ કરો (1 ફોટો)</div>
+              <img id="postPhotoPreview" alt="પ્રોપર્ટી ફોટો પ્રિવ્યુ" />
+            </div>
+          </div>
+
+          <input type="url" class="input" id="postMapLink" placeholder="Google Maps લિંક (https://maps.google.com/...)" />
+          <textarea class="textarea" id="postDesc" rows="2" placeholder="વિગત અને શરતો..."></textarea>
+          <button type="submit" class="btn-primary">પ્રોફાઇલ → Pending માં મોકલો</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- 5. MESSAGES & STORIES -->
+    <section class="screen" id="screen-messages">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+        <span style="font-size:11px;font-weight:800;color:var(--muted);">ફોલોઇંગ સ્ટોરી (ફોટો / 30s વિડીયો)</span>
+        <button type="button" class="chip" onclick="openStoryCreator()">+ સ્ટોરી</button>
+      </div>
+      <div class="stories" id="storiesBar"></div>
+      <div class="card boosted" onclick="openChat('ai')">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <div><strong>સ્વપભૂમિ AI</strong> <span class="badge badge-promoted">PINNED</span><div style="font-size:11px;color:#cbd5e1;">બદલા % અને જમીન શરત સલાહ</div></div>
+          <span style="color:var(--cyan);font-size:12px;font-weight:800;">ખોલો →</span>
+        </div>
+      </div>
+      <div id="chatThreads"></div>
+    </section>
+
+    <!-- 6. PROFILE + Admin/Play Store Readiness Controls -->
+    <section class="screen" id="screen-profile">
+      <div class="panel">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;">
+          <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+            <div id="profileAvatarBox" class="profile-avatar-lg">NV</div>
+            <div style="min-width:0;">
+              <div style="font-size:15px;font-weight:900;display:flex;align-items:center;gap:6px;">
+                <span id="profileNameText">Nilesh Vaghela</span>
+                <span class="blue-tick" id="profileTick" style="display:none;">✓</span>
+              </div>
+              <div style="font-size:11px;color:var(--cyan);">@njvspecs13 • ભાડલા • જસદણ • રાજકોટ</div>
+              <div style="font-size:11.5px;color:#cbd5e1;margin-top:4px;" id="profileBioText">ખેતીની જમીન, બદલાની પ્રોપર્ટી અને GIDC શેડ બ્રોકર.</div>
+              <div style="font-size:10.5px;color:var(--muted);margin-top:3px;" id="profilePrivatePhoneNote">પેમેન્ટ/સંપર્ક નંબર: નોંધાયેલ નથી (માત્ર Admin માટે)</div>
+            </div>
+          </div>
+          <button type="button" class="chip" onclick="openEditProfileModal()">એડિટ</button>
+        </div>
+        <div class="grid-3" style="margin-top:10px;text-align:center;">
+          <div class="panel" style="margin:0;padding:8px;"><div style="font-size:14px;font-weight:900;color:var(--gold-bright);" id="statPosts">0</div><div style="font-size:10px;color:var(--muted);">પોસ્ટ</div></div>
+          <div class="panel" style="margin:0;padding:8px;"><div style="font-size:14px;font-weight:900;color:var(--cyan);" id="statLikes">0</div><div style="font-size:10px;color:var(--muted);">Likes</div></div>
+          <div class="panel" style="margin:0;padding:8px;"><div style="font-size:14px;font-weight:900;color:var(--emerald);" id="statRank">#1</div><div style="font-size:10px;color:var(--muted);">Live રેન્ક</div></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">બ્રોકર પ્લાન (Blue Tick: Pro)</div>
+        <div class="grid-2">
+          <button type="button" class="btn-secondary" onclick="selectBrokerPlan('Basic')">Basic</button>
+          <button type="button" class="btn-primary" onclick="selectBrokerPlan('Pro')">Pro (Blue Tick)</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+          <div class="panel-title" style="margin:0;">Admin Panel (Private Contact &amp; Manifest)</div>
+          <button type="button" class="chip" onclick="toggleAdminPanel()">ખોલો / બંધ</button>
+        </div>
+        <div id="adminDrawer" style="display:none;margin-top:10px;">
+          <div class="meta-note" style="margin-bottom:8px;">
+            Manifest સ્થિતિ: <strong id="manifestStatusText" style="color:var(--cyan);">Fallback Mode (./data/manifest.json તપાસી રહ્યા છીએ)</strong>
+          </div>
+          <div class="row-gap" style="margin-bottom:8px;">
+            <input type="text" class="input" id="manifestUrlInput" value="./data/manifest.json" placeholder="./data/manifest.json" />
+            <button type="button" class="chip" onclick="reloadManifestFromInput()">લોડ</button>
+          </div>
+          <div id="adminUserRecords"></div>
+          <div class="grid-2" style="margin-top:8px;">
+            <button type="button" class="btn-secondary" onclick="openAccountDeletionModal()">Account / Data Deletion</button>
+            <button type="button" class="btn-secondary" onclick="openPrivacyModal()">Play Store Data Safety</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="profilePostsList"></div>
+    </section>
+
+    <nav class="bottom-nav" id="bottomNav">
+      <button type="button" class="nav-item active" data-screen="marketplace" onclick="switchScreen('marketplace')"><span>🏠</span><span>માર્કેટપ્લેસ</span></button>
+      <button type="button" class="nav-item" data-screen="land" onclick="switchScreen('land')"><span>🗺️</span><span>વેચાણ જમીન</span></button>
+      <button type="button" class="nav-item" data-screen="post" onclick="switchScreen('post')"><span class="nav-plus-box">+</span><span style="color:var(--gold-bright);">પોસ્ટ</span></button>
+      <button type="button" class="nav-item" data-screen="messages" onclick="switchScreen('messages')"><span>💬</span><span>મેસેજ</span></button>
+      <button type="button" class="nav-item" data-screen="profile" onclick="switchScreen('profile')"><span>👤</span><span>પ્રોફાઇલ</span></button>
+    </nav>
+  </div>
+
+  <div class="modal-backdrop" id="sheetModal" onclick="if(event.target.id==='sheetModal')closeModal('sheetModal')">
+    <div class="modal-sheet" id="sheetBody"></div>
+  </div>
+
+  <div class="modal-backdrop" id="chatModal" onclick="if(event.target.id==='chatModal')closeModal('chatModal')">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <div><h3 class="modal-title" id="chatPeerName">ચેટ</h3><div style="font-size:10.5px;color:var(--cyan);" id="chatRefInfo"></div></div>
+        <button type="button" class="close-btn" onclick="closeModal('chatModal')">✕</button>
+      </div>
+      <div class="chat-box" id="chatBox"></div>
+      <form onsubmit="sendChatMsg(event)" class="row-gap">
+        <input type="text" class="input" id="chatInput" placeholder="ઇન-એપ મેસેજ લખો..." required />
+        <button type="submit" class="btn-primary" style="width:auto;padding:0 16px;">મોકલો</button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const APP_CONFIG = {
+      brandName: 'SwapBhumi',
+      brandGu: 'સ્વપભૂમિ',
+      badge: 'સ્વ',
+      currentUser: {
+        name: 'Nilesh Vaghela',
+        username: '@njvspecs13',
+        photo: '',
+        bio: 'ખેતીની જમીન, બદલાની પ્રોપર્ટી અને GIDC શેડ બ્રોકર.',
+        privateContactPhone: '' // Only visible in Admin Panel; NEVER rendered publicly
+      }
+    };
+
+    const GUJARAT_DISTRICTS_33 = [
+      'રાજકોટ','અમદાવાદ','અમરેલી','આણંદ','અરવલ્લી','બનાસકાંઠા','ભરૂચ','ભાવનગર','બોટાદ',
+      'છોટા ઉદેપુર','દાહોદ','ડાંગ','દેવભૂમિ દ્વારકા','ગાંધીનગર','ગીર સોમનાથ','જામનગર','જૂનાગઢ',
+      'કચ્છ','ખેડા','મહીસાગર','મહેસાણા','મોરબી','નર્મદા','નવસારી','પંચમહાલ','પાટણ','પોરબંદર',
+      'સાબરકાંઠા','સુરત','સુરેન્દ્રનગર','તાપી','વડોદરા','વલસાડ'
+    ];
+
+    const DISTRICT_TALUKAS_FALLBACK = {
+      'રાજકોટ': [
+        { id: 'jasdan', label: 'જસદણ', villages: ['ભાડલા','જસદણ','આટકોટ','કનેસરા','ખડવાવડી','બોઘરાવદર','ભંડારીયા'] },
+        { id: 'gondal', label: 'ગોંડલ', villages: ['ગોંડલ','રીબડા','ભંડારીયા','વાસાવડ'] },
+        { id: 'lodhika', label: 'લોધીકા', villages: ['મેટોડા','લોધીકા','અભેપર'] }
+      ],
+      'બોટાદ': [
+        { id: 'botad', label: 'બોટાદ', villages: ['બોટાદ','કુંભારા','નાના ભડલા','પાટી'] }
+      ]
+    };
+
+    const MARKET_CATS = ['બધા','બદલાની પ્રોપર્ટી','ઓફિસ','ટેનામેન્ટ','હોટલ','કારખાનું','ઇન્ડસ્ટ્રીયલ પ્લોટ','શેડ','ચાલુ ભાડાની આવક','ફાર્મ હાઉસ'];
+    const LAND_LAW_TYPES = ['બધા','વારસાઈ જમીન','શ્રી સરકાર','પ્રીમિયમ પાત્ર જમીન','નવી શરત','વિડકું'];
+    const LAND_ROAD_TYPES = ['બધા','રોડ ટચ / પેલું ખેતર','રોડથી બીજું ખેતર','રોડથી ત્રીજું ખેતર','ગાડા મારગ ટચ','રોડથી 1 કિમી','રોડથી 2 કિમી'];
+
+    const SPONSOR_SLOTS = [
+      { id: 'sp-rajkot', district: 'રાજકોટ', photo: '', brand: 'સૌરાષ્ટ્ર સિમેન્ટ & સ્ટીલ (ભાડલા-જસદણ)', tag: 'લોકલ સ્પોન્સર્ડ', desc: 'GIDC શેડ અને ફાર્મ હાઉસ બાંધકામ માટે તાલુકા-વાઇઝ ડિલિવરી.' },
+      { id: 'sp-all', district: 'ALL_GUJARAT', photo: '', brand: 'ગુજરાત લેન્ડ સર્વે & લોન ડેસ્ક', tag: 'ગુજરાત સ્પોન્સર્ડ', desc: 'દસ્તાવેજ ચકાસણી અને પ્રોપર્ટી માર્ગદર્શન.' }
+    ];
+
+    const NOW = 1766515200000;
+    let activeDistrict = 'રાજકોટ';
+    let marketOfferFilter = 'બધા';
+    let landTalukaFilter = 'બધા';
+    let landLawFilter = 'બધા';
+    let landRoadFilter = 'બધા';
+
+    let postState = {
+      category: 'બદલાની પ્રોપર્ટી',
+      dealType: 'ઓફર',
+      landLaw: 'શ્રી સરકાર',
+      district: 'રાજકોટ',
+      talukaId: 'jasdan',
+      talukaLabel: 'જસદણ',
+      village: 'ભાડલા',
+      unit: 'વીઘા',
+      swapYesNo: 'હા',
+      roadDistance: 'રોડ ટચ / પેલું ખેતર'
+    };
+
+    let brokerPlan = 'Basic';
+    let activeScreen = 'welcome';
+    let selectedMarketCat = 'બધા';
+    let postMode = 'market';
+    let activeChatId = null;
+    let selectedPostPhoto = '';
+    let followingSet = new Set(['વિજયભાઈ પટેલ']);
+
+    let marketPosts = [
+      {
+        id: 'm1', dealType: 'ઓફર', category: 'બદલાની પ્રોપર્ટી',
+        title: 'લોઠડા GIDC નજીક બદલાની પ્રોપર્ટી',
+        district: 'રાજકોટ', taluka: 'લોધીકા', village: 'મેટોડા',
+        swapPct: 50, cashPct: 50, price: '₹ 1.40 કરોડ',
+        photo: '', mapLink: 'https://maps.google.com/?q=Metoda+GIDC+Rajkot',
+        owner: 'વિજયભાઈ પટેલ', ownerHandle: '@vijay_estate', ownerPhoto: '', ownerPro: true, isOwner: false,
+        likes: 18, liked: false, createdAt: NOW - 3600000 * 6,
+        isBoosted: true, boostPriority: 2, boostExpiresAt: NOW + 3600000 * 120, paymentStatus: 'paid',
+        desc: 'મુખ્ય GIDC રોડથી નજીક, બદલા અને રોકડા બંને માટે અનુકૂળ.'
+      }
+    ];
+
+    let landPosts = [
+      {
+        id: 'l1', title: 'ભાડલા-જસદણ રોડ ટચ ખેતીની જમીન',
+        district: 'રાજકોટ', taluka: 'જસદણ', village: 'ભાડલા',
+        lawType: 'શ્રી સરકાર', roadDistance: 'રોડ ટચ / પેલું ખેતર', swapYesNo: 'હા',
+        measure: '12', unit: 'વીઘા', price: '₹ 2.10 કરોડ',
+        photo: '', mapLink: 'https://maps.google.com/?q=Bhadla+Rajkot',
+        owner: 'વિજયભાઈ પટેલ', ownerHandle: '@vijay_estate', ownerPhoto: '', ownerPro: true, isOwner: false,
+        likes: 31, liked: false, createdAt: NOW - 3600000 * 8,
+        isBoosted: true, boostPriority: 1, boostExpiresAt: NOW + 3600000 * 18, paymentStatus: 'paid',
+        desc: 'બારેમાસ પાણીની સગવડ અને હાઇવે ફ્રન્ટ.'
+      }
+    ];
+
+    let storiesData = [{ id: 's1', owner: 'વિજયભાઈ', pro: true, type: 'text', text: 'ભાડલા નજીક 12 વીઘા સળંગ જમીન ઉપલબ્ધ', media: '', likes: 9, replies: ['વિગત મોકલશો?'] }];
+    let chatRooms = [{ id: 'c1', peer: 'વિજયભાઈ પટેલ', pro: true, ref: 'ભાડલા-જસદણ રોડ ટચ જમીન', messages: [{ from: 'them', text: 'નમસ્તે, બદલા માટે વાત આગળ વધારીએ?' }] }];
+
+    let locationManifest = null;
+    const talukaVillageCache = new Map();
+
+    async function loadManifest(url = './data/manifest.json') {
+      try {
+        const res = await fetch(url, { cache: 'no-store' });
+        if (res.ok) {
+          locationManifest = await res.json();
+          const el = document.getElementById('manifestStatusText');
+          if (el) el.textContent = `Loaded: ${url}`;
+          return locationManifest;
+        }
+      } catch (_) {}
+      const el = document.getElementById('manifestStatusText');
+      if (el) el.textContent = 'Fallback Mode (Local 33 Districts + Sample Talukas)';
+      return null;
+    }
+
+    async function reloadManifestFromInput() {
+      const url = (document.getElementById('manifestUrlInput').value || './data/manifest.json').trim();
+      talukaVillageCache.clear();
+      await loadManifest(url);
+      await syncPostTalukaVillage();
+      showToast('Manifest અપડેટ પ્રયાસ પૂર્ણ.');
+    }
+
+    function getTalukasForDistrict(district) {
+      if (district === 'ALL_GUJARAT') return [];
+      const manifestTalukas = locationManifest?.districts?.[district];
+      if (Array.isArray(manifestTalukas) && manifestTalukas.length) return manifestTalukas;
+      return DISTRICT_TALUKAS_FALLBACK[district] || [{ id: 'main', label: 'મુખ્ય તાલુકો', villages: ['મુખ્ય ગામ'] }];
+    }
+
+    async function getVillagesForTaluka(district, talukaId) {
+      const key = `${district}__${talukaId}`;
+      if (talukaVillageCache.has(key)) return talukaVillageCache.get(key);
+      const manifest = locationManifest || await loadManifest();
+      const entry = manifest?.files?.[key];
+      if (entry) {
+        try {
+          const base = (manifest.basePath || './data/taluka_raw/').replace(/\/?$/, '/');
+          const res = await fetch(base + entry, { cache: 'no-store' });
+          if (res.ok) {
+            const json = await res.json();
+            const names = (json.villages || []).map(v => v.gu || v.en || v);
+            talukaVillageCache.set(key, names);
+            return names;
+          }
+        } catch (_) {}
+      }
+      const fallback = (DISTRICT_TALUKAS_FALLBACK[district] || []).find(t => t.id === talukaId)?.villages || ['મુખ્ય ગામ'];
+      talukaVillageCache.set(key, fallback);
+      return fallback;
+    }
+
+    function syncLabels() {
+      const dText = activeDistrict === 'ALL_GUJARAT' ? 'બધા (33)' : activeDistrict;
+      document.getElementById('globalDistrictLabel').textContent = dText;
+      document.getElementById('marketOfferLabel').textContent = marketOfferFilter;
+      document.getElementById('landDistrictLabel').textContent = `જિલ્લો: ${dText}`;
+      document.getElementById('landTalukaLabel').textContent = `તાલુકો: ${landTalukaFilter}`;
+      document.getElementById('landLawLabel').textContent = `કાયદા પ્રકાર: ${landLawFilter}`;
+      document.getElementById('landRoadLabel').textContent = `રોડ અંતર: ${landRoadFilter}`;
+      document.getElementById('headerSub').textContent = `${dText} • પ્લાન: ${brokerPlan}`;
+
+      document.getElementById('postCategoryLabel').textContent = postState.category;
+      document.getElementById('postDealLabel').textContent = postState.dealType;
+      document.getElementById('postLandLawLabel').textContent = postState.landLaw;
+      document.getElementById('postDistrictLabel').textContent = postState.district;
+      document.getElementById('postTalukaLabel').textContent = postState.talukaLabel;
+      document.getElementById('postVillageLabel').textContent = postState.village;
+      document.getElementById('postUnitLabel').textContent = postState.unit;
+      document.getElementById('postLandSwapLabel').textContent = `બદલો: ${postState.swapYesNo}`;
+      document.getElementById('postRoadLabel').textContent = postState.roadDistance;
+    }
+
+    /* Unified Dark Custom Picker Modal (zero native <select> white popups) */
+    function openPicker(type, scope) {
+      let title = 'પસંદ કરો';
+      let options = [];
+      let currentVal = '';
+      let searchable = false;
+
+      if (type === 'district') {
+        title = 'જિલ્લો પસંદ કરો';
+        searchable = true;
+        options = scope === 'post'
+          ? GUJARAT_DISTRICTS_33.map(d => ({ value: d, label: d }))
+          : [{ value: 'ALL_GUJARAT', label: 'બધા 33 જિલ્લા' }, ...GUJARAT_DISTRICTS_33.map(d => ({ value: d, label: d }))];
+        currentVal = scope === 'post' ? postState.district : activeDistrict;
+      } else if (type === 'taluka') {
+        title = 'તાલુકો પસંદ કરો';
+        searchable = true;
+        const d = scope === 'post' ? postState.district : activeDistrict;
+        const tList = getTalukasForDistrict(d);
+        options = scope === 'post'
+          ? tList.map(t => ({ value: t.id, label: t.label }))
+          : [{ value: 'બધા', label: 'બધા' }, ...tList.map(t => ({ value: t.label, label: t.label }))];
+        currentVal = scope === 'post' ? postState.talukaId : landTalukaFilter;
+      } else if (type === 'village') {
+        title = 'ગામ પસંદ કરો';
+        searchable = true;
+        getVillagesForTaluka(postState.district, postState.talukaId).then(villages => {
+          renderPickerSheet(title, villages.map(v => ({ value: v, label: v })), postState.village, true, (val) => {
+            postState.village = val; syncLabels(); closeModal('sheetModal');
+          });
+        });
+        return;
+      } else if (type === 'law') {
+        title = 'કાયદા પ્રકાર';
+        options = LAND_LAW_TYPES.map(v => ({ value: v, label: v }));
+        currentVal = landLawFilter;
+      } else if (type === 'postLaw') {
+        title = 'કાયદા પ્રકાર';
+        options = LAND_LAW_TYPES.slice(1).map(v => ({ value: v, label: v }));
+        currentVal = postState.landLaw;
+      } else if (type === 'road') {
+        title = 'રોડ અંતર';
+        options = LAND_ROAD_TYPES.map(v => ({ value: v, label: v }));
+        currentVal = landRoadFilter;
+      } else if (type === 'postRoad') {
+        title = 'રોડ અંતર';
+        options = LAND_ROAD_TYPES.slice(1).map(v => ({ value: v, label: v }));
+        currentVal = postState.roadDistance;
+      } else if (type === 'offer') {
+        title = 'પ્રકાર';
+        options = ['બધા','ઓફર','માંગણી'].map(v => ({ value: v, label: v }));
+        currentVal = marketOfferFilter;
+      } else if (type === 'category') {
+        title = 'કેટેગરી';
+        options = MARKET_CATS.slice(1).map(v => ({ value: v, label: v }));
+        currentVal = postState.category;
+      } else if (type === 'deal') {
+        title = 'ઓફર / માંગણી';
+        options = ['ઓફર','માંગણી'].map(v => ({ value: v, label: v }));
+        currentVal = postState.dealType;
+      } else if (type === 'unit') {
+        title = 'માપ એકમ';
+        options = ['વીઘા','એકર'].map(v => ({ value: v, label: v }));
+        currentVal = postState.unit;
+      } else if (type === 'swapYn') {
+        title = 'બદલો';
+        options = ['હા','ના'].map(v => ({ value: v, label: v }));
+        currentVal = postState.swapYesNo;
+      }
+
+      renderPickerSheet(title, options, currentVal, searchable, async (val, lbl) => {
+        if (type === 'district') {
+          if (scope === 'post') {
+            postState.district = val;
+            await syncPostTalukaVillage();
+          } else {
+            activeDistrict = val;
+            landTalukaFilter = 'બધા';
+            if (activeScreen === 'marketplace') renderMarketplace();
+            if (activeScreen === 'land') renderLand();
+          }
+        } else if (type === 'taluka') {
+          if (scope === 'post') {
+            postState.talukaId = val;
+            postState.talukaLabel = lbl;
+            const villages = await getVillagesForTaluka(postState.district, val);
+            postState.village = villages[0] || 'મુખ્ય ગામ';
+          } else {
+            landTalukaFilter = val;
+            renderLand();
+          }
+        } else if (type === 'law') {
+          landLawFilter = val; renderLand();
+        } else if (type === 'postLaw') {
+          postState.landLaw = val;
+        } else if (type === 'road') {
+          landRoadFilter = val; renderLand();
+        } else if (type === 'postRoad') {
+          postState.roadDistance = val;
+        } else if (type === 'offer') {
+          marketOfferFilter = val; renderMarketplace();
+        } else if (type === 'category') {
+          postState.category = val;
+        } else if (type === 'deal') {
+          postState.dealType = val;
+        } else if (type === 'unit') {
+          postState.unit = val;
+        } else if (type === 'swapYn') {
+          postState.swapYesNo = val;
+        }
+        syncLabels();
+        closeModal('sheetModal');
+      });
+    }
+
+    function renderPickerSheet(title, options, currentVal, searchable, onSelect) {
+      window.__pickerCallback = onSelect;
+      window.__pickerOptions = options;
+      window.__pickerCurrent = currentVal;
+
+      document.getElementById('sheetBody').innerHTML = `
+        <div class="modal-head"><h3 class="modal-title">${title}</h3><button type="button" class="close-btn" onclick="closeModal('sheetModal')">✕</button></div>
+        ${searchable ? `<input type="text" class="picker-search" id="pickerSearchInput" oninput="filterPickerList()" placeholder="શોધો..." />` : ''}
+        <div class="picker-list" id="pickerListContainer"></div>`;
+      openModal('sheetModal');
+      filterPickerList();
+    }
+
+    function filterPickerList() {
+      const q = (document.getElementById('pickerSearchInput')?.value || '').trim().toLowerCase();
+      const list = (window.__pickerOptions || []).filter(o => !q || o.label.toLowerCase().includes(q));
+      const cur = window.__pickerCurrent;
+      const container = document.getElementById('pickerListContainer');
+      container.innerHTML = list.map((o, idx) => `
+        <button type="button" class="picker-option ${cur === o.value ? 'active' : ''}" data-idx="${idx}">
+          <span>${o.label}</span><span>${cur === o.value ? '✓' : ''}</span>
+        </button>`).join('');
+      container.querySelectorAll('.picker-option').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const item = list[Number(btn.dataset.idx)];
+          if (item && typeof window.__pickerCallback === 'function') window.__pickerCallback(item.value, item.label);
+        });
+      });
+    }
+
+    async function syncPostTalukaVillage() {
+      const talukas = getTalukasForDistrict(postState.district);
+      const first = talukas[0] || { id: 'main', label: 'મુખ્ય તાલુકો' };
+      postState.talukaId = first.id;
+      postState.talukaLabel = first.label;
+      const villages = await getVillagesForTaluka(postState.district, first.id);
+      postState.village = villages[0] || 'મુખ્ય ગામ';
+      syncLabels();
+    }
+
+    function handlePostPhotoChange(event) {
+      const file = event.target.files?.[0];
+      const img = document.getElementById('postPhotoPreview');
+      const hint = document.getElementById('photoPickerHint');
+      if (!file) { selectedPostPhoto = ''; img.style.display = 'none'; hint.textContent = 'ફોટો પસંદ કરવા અહીં ટૅપ કરો (1 ફોટો)'; return; }
+      const r = new FileReader();
+      r.onload = e => { selectedPostPhoto = e.target.result; img.src = e.target.result; img.style.display = 'block'; hint.textContent = 'ફોટો પસંદ થયો: ' + file.name; };
+      r.readAsDataURL(file);
+    }
+
+    function showToast(msg) {
+      const box = document.getElementById('toastBox');
+      box.textContent = msg; box.classList.add('show');
+      clearTimeout(window.__t); window.__t = setTimeout(() => box.classList.remove('show'), 2200);
+    }
+
+    function switchScreen(name) {
+      activeScreen = name;
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.getElementById('screen-' + name).classList.add('active');
+      const inApp = name !== 'welcome';
+      document.getElementById('appHeader').classList.toggle('active', inApp);
+      document.getElementById('bottomNav').classList.toggle('active', inApp);
+      document.querySelectorAll('.nav-item').forEach(b => b.classList.toggle('active', b.dataset.screen === name));
+      const titles = { marketplace: 'માર્કેટપ્લેસ', land: 'વેચાણ જમીન', post: '+ નવી પોસ્ટ', messages: 'મેસેજ & સ્ટોરી', profile: 'પ્રોફાઇલ' };
+      if (inApp) document.getElementById('headerTitle').textContent = titles[name];
+      if (name === 'marketplace') renderMarketplace();
+      if (name === 'land') renderLand();
+      if (name === 'messages') renderMessages();
+      if (name === 'profile') renderProfile();
+    }
+
+    function isBoostActive(item) {
+      return Boolean(item && item.isBoosted && item.paymentStatus === 'paid' && Number(item.boostExpiresAt || 0) > NOW);
+    }
+
+    function sortFeed(items) {
+      return [...items].sort((a, b) => {
+        const aB = isBoostActive(a), bB = isBoostActive(b);
+        if (aB !== bB) return aB ? -1 : 1;
+        if (aB && bB && (b.boostPriority || 0) !== (a.boostPriority || 0)) return (b.boostPriority || 0) - (a.boostPriority || 0);
+        return (b.createdAt || 0) - (a.createdAt || 0);
+      });
+    }
+
+    function renderSponsor(targetId) {
+      const sp = SPONSOR_SLOTS.find(s => s.district === activeDistrict) || SPONSOR_SLOTS.find(s => s.district === 'ALL_GUJARAT');
+      document.getElementById(targetId).innerHTML = sp ? `
+        <div class="card sponsor-card">
+          ${sp.photo ? `<img class="card-photo" src="${sp.photo}" alt="${sp.brand}" />` : ''}
+          <div class="badge-row"><span class="badge badge-sponsor">${sp.tag}</span><span class="badge badge-slate">${sp.id}</span></div>
+          <div style="font-size:13px;font-weight:900;">${sp.brand}</div>
+          <div style="font-size:11px;color:#cbd5e1;margin-top:3px;">${sp.desc}</div>
+        </div>` : '';
+    }
+
+    function ownerBadgeHtml(item) {
+      const avatar = item.ownerPhoto
+        ? `<img class="owner-avatar" src="${item.ownerPhoto}" alt="${item.owner}" />`
+        : `<div class="owner-avatar">${(item.owner || 'U').slice(0,2)}</div>`;
+      const tick = item.ownerPro ? `<span class="blue-tick">✓</span>` : '';
+      return `<div class="owner-row">${avatar}<strong>${item.owner}</strong>${tick}<span style="color:var(--muted);">${item.ownerHandle || ''}</span></div>`;
+    }
+
+    function renderPostCard(item, kind) {
+      const activeBoost = isBoostActive(item);
+      const isMarket = kind === 'market';
+      const deleteBtn = item.isOwner
+        ? `<button type="button" class="mini-btn danger" onclick="deleteOwnPost('${kind}','${item.id}')">ડિલીટ</button>`
+        : `<button type="button" class="mini-btn" onclick="openDetailSheet('${kind}','${item.id}')">વિગત</button>`;
+
+      return `
+        <div class="card ${activeBoost ? 'boosted' : ''}" onclick="openDetailSheet('${kind}','${item.id}')">
+          ${item.photo ? `<img class="card-photo" src="${item.photo}" alt="${item.title}" />` : ''}
+          ${ownerBadgeHtml(item)}
+          <div class="badge-row">
+            ${activeBoost ? `<span class="badge badge-promoted">પ્રમોટેડ</span>` : ''}
+            <span class="badge badge-cyan">${isMarket ? item.category : item.lawType}</span>
+          </div>
+          <div class="card-top">
+            <div>
+              <h3 class="card-title">${item.title}</h3>
+              <p class="card-loc">📍 ${item.village}, તા. ${item.taluka}, જિ. ${item.district}</p>
+            </div>
+            <div class="card-price">${item.price}</div>
+          </div>
+          ${isMarket ? `
+            <div class="ratio-box">
+              <div class="ratio-labels"><span style="color:var(--gold-bright);">બદલો: ${item.swapPct}%</span><span style="color:var(--cyan);">રોકડ: ${item.cashPct}%</span></div>
+              <div class="ratio-bar"><div class="ratio-swap" style="width:${item.swapPct}%;"></div><div class="ratio-cash" style="width:${item.cashPct}%;"></div></div>
+            </div>` : `<div style="font-size:11px;color:var(--cyan);margin-top:6px;">${item.measure} ${item.unit} • ${item.roadDistance}</div>`}
+          <div class="card-actions" onclick="event.stopPropagation()">
+            <button type="button" class="mini-btn" onclick="toggleFollow('${item.owner}')">${followingSet.has(item.owner) ? 'ફોલોઇંગ' : '+ ફોલો'}</button>
+            <button type="button" class="mini-btn" onclick="toggleLike('${kind}','${item.id}')">${item.liked ? '❤️' : '🤍'} ${item.likes}</button>
+            <button type="button" class="mini-btn" onclick="startChat('${item.owner}',${item.ownerPro ? 'true' : 'false'},'${item.title.replace(/'/g,'')}')">મેસેજ</button>
+            ${deleteBtn}
+          </div>
+        </div>`;
+    }
+
+    function renderMarketplace() {
+      renderSponsor('marketSponsorSlot');
+      document.getElementById('marketCategoryChips').innerHTML = MARKET_CATS.map(c =>
+        `<button type="button" class="chip ${selectedMarketCat === c ? 'active' : ''}" onclick="selectedMarketCat='${c}';renderMarketplace()">${c}</button>`
+      ).join('');
+      const q = (document.getElementById('marketSearch').value || '').trim().toLowerCase();
+      const list = sortFeed(marketPosts.filter(p =>
+        (activeDistrict === 'ALL_GUJARAT' || p.district === activeDistrict) &&
+        (selectedMarketCat === 'બધા' || p.category === selectedMarketCat) &&
+        (marketOfferFilter === 'બધા' || p.dealType === marketOfferFilter) &&
+        (!q || `${p.title} ${p.village} ${p.taluka} ${p.category}`.toLowerCase().includes(q))
+      ));
+      document.getElementById('marketFeed').innerHTML = list.length ? list.map(p => renderPostCard(p, 'market')).join('') : '<div class="panel">કોઈ પોસ્ટ નથી.</div>';
+    }
+
+    function renderLand() {
+      renderSponsor('landSponsorSlot');
+      const list = sortFeed(landPosts.filter(p =>
+        (activeDistrict === 'ALL_GUJARAT' || p.district === activeDistrict) &&
+        (landTalukaFilter === 'બધા' || p.taluka === landTalukaFilter) &&
+        (landLawFilter === 'બધા' || p.lawType === landLawFilter) &&
+        (landRoadFilter === 'બધા' || p.roadDistance === landRoadFilter)
+      ));
+      document.getElementById('landFeed').innerHTML = list.length ? list.map(p => renderPostCard(p, 'land')).join('') : '<div class="panel">કોઈ જમીન નથી.</div>';
+    }
+
+    function deleteOwnPost(kind, id) {
+      if (kind === 'market') marketPosts = marketPosts.filter(p => p.id !== id);
+      else landPosts = landPosts.filter(p => p.id !== id);
+      showToast('પોસ્ટ ડિલીટ થઈ.');
+      if (activeScreen === 'marketplace') renderMarketplace();
+      if (activeScreen === 'land') renderLand();
+      if (activeScreen === 'profile') renderProfile();
+    }
+
+    function toggleFollow(owner) {
+      if (followingSet.has(owner)) followingSet.delete(owner); else followingSet.add(owner);
+      showToast(followingSet.has(owner) ? `${owner} ફોલોઇંગમાં ઉમેરાયા` : 'ફોલો દૂર કર્યું');
+      if (activeScreen === 'marketplace') renderMarketplace();
+      if (activeScreen === 'land') renderLand();
+    }
+
+    function toggleLike(kind, id) {
+      const item = (kind === 'market' ? marketPosts : landPosts).find(x => x.id === id);
+      if (!item) return;
+      item.liked = !item.liked; item.likes += item.liked ? 1 : -1;
+      if (activeScreen === 'marketplace') renderMarketplace();
+      if (activeScreen === 'land') renderLand();
+      if (activeScreen === 'profile') renderProfile();
+    }
+
+    function openDetailSheet(kind, id) {
+      const item = (kind === 'market' ? marketPosts : landPosts).find(x => x.id === id);
+      if (!item) return;
+      document.getElementById('sheetBody').innerHTML = `
+        <div class="modal-head"><h3 class="modal-title">${item.title}</h3><button type="button" class="close-btn" onclick="closeModal('sheetModal')">✕</button></div>
+        ${item.photo ? `<img src="${item.photo}" style="width:100%;max-height:200px;object-fit:cover;border-radius:14px;margin-bottom:10px;" />` : ''}
+        ${ownerBadgeHtml(item)}
+        <div style="font-size:12px;color:var(--muted);margin-bottom:8px;">📍 ${item.village}, તા. ${item.taluka}, જિ. ${item.district} • ${item.price}</div>
+        <p style="font-size:12.5px;color:#cbd5e1;line-height:1.55;">${item.desc}</p>
+        <div class="grid-2" style="margin-top:12px;">
+          <button type="button" class="btn-secondary" onclick="openShareLimitedSheet('${item.title.replace(/'/g,'')}','${item.mapLink || ''}')">શેર (ઇન-એપ / Maps)</button>
+          <button type="button" class="btn-primary" onclick="closeModal('sheetModal');startChat('${item.owner}',${item.ownerPro ? 'true' : 'false'},'${item.title.replace(/'/g,'')}')">મેસેજ કરો</button>
+        </div>`;
+      openModal('sheetModal');
+    }
+
+    function openShareLimitedSheet(title, mapLink) {
+      const arr = Array.from(followingSet);
+      document.getElementById('sheetBody').innerHTML = `
+        <div class="modal-head"><h3 class="modal-title">મર્યાદિત શેર</h3><button type="button" class="close-btn" onclick="closeModal('sheetModal')">✕</button></div>
+        <div class="panel">
+          ${arr.length ? arr.map(u => `<button type="button" class="btn-secondary" style="margin-bottom:6px;" onclick="startChat('${u}',true,'${title}');showToast('${u} ને ઇન-એપ મોકલ્યું')">${u} (ઇન-એપ)</button>`).join('') : '<div style="font-size:11px;color:var(--muted);">કોઈ Follower/Following નથી.</div>'}
+        </div>
+        ${mapLink ? `<a href="${mapLink}" target="_blank" rel="noopener" class="btn-primary" style="display:block;text-align:center;text-decoration:none;">📍 Google Maps લિંક ખોલો</a>` : ''}`;
+      openModal('sheetModal');
+    }
+
+    function setPostMode(mode) {
+      postMode = mode; const isM = mode === 'market';
+      document.getElementById('modeMarketBtn').classList.toggle('active', isM);
+      document.getElementById('modeLandBtn').classList.toggle('active', !isM);
+      document.getElementById('marketFieldsRow').style.display = isM ? 'grid' : 'none';
+      document.getElementById('marketRatioRow').style.display = isM ? 'grid' : 'none';
+      document.getElementById('landLawRow').style.display = isM ? 'none' : 'block';
+      document.getElementById('landMeasureRow').style.display = isM ? 'none' : 'grid';
+      document.getElementById('landSwapRow').style.display = isM ? 'none' : 'grid';
+      document.getElementById('landRoadRow').style.display = isM ? 'none' : 'block';
+    }
+
+    function syncCash() {
+      const v = Math.max(0, Math.min(100, Number(document.getElementById('postSwapPct').value || 0)));
+      document.getElementById('postSwapPct').value = v; document.getElementById('postCashPct').value = 100 - v;
+    }
+
+    function submitNewPost(e) {
+      e.preventDefault();
+      const title = document.getElementById('postTitle').value.trim();
+      const mapLink = document.getElementById('postMapLink').value.trim();
+      const desc = document.getElementById('postDesc').value.trim();
+      const isPro = brokerPlan === 'Pro';
+
+      if (postMode === 'market') {
+        const swapPct = Number(document.getElementById('postSwapPct').value || 50);
+        marketPosts.unshift({
+          id: 'm' + Date.now(), dealType: postState.dealType, category: postState.category,
+          title, district: postState.district, taluka: postState.talukaLabel, village: postState.village,
+          swapPct, cashPct: 100 - swapPct, price: document.getElementById('postMarketPrice').value.trim() || 'ચર્ચાથી',
+          photo: selectedPostPhoto, mapLink, owner: APP_CONFIG.currentUser.name, ownerHandle: APP_CONFIG.currentUser.username,
+          ownerPhoto: APP_CONFIG.currentUser.photo, ownerPro: isPro, isOwner: true,
+          likes: 0, liked: false, createdAt: NOW + 1000, isBoosted: false, paymentStatus: 'unpaid', desc
+        });
+      } else {
+        landPosts.unshift({
+          id: 'l' + Date.now(), title, district: postState.district, taluka: postState.talukaLabel, village: postState.village,
+          lawType: postState.landLaw, roadDistance: postState.roadDistance, swapYesNo: postState.swapYesNo,
+          measure: document.getElementById('postMeasure').value.trim() || '-', unit: postState.unit,
+          price: document.getElementById('postLandPrice').value.trim() || 'ચર્ચાથી',
+          photo: selectedPostPhoto, mapLink, owner: APP_CONFIG.currentUser.name, ownerHandle: APP_CONFIG.currentUser.username,
+          ownerPhoto: APP_CONFIG.currentUser.photo, ownerPro: isPro, isOwner: true,
+          likes: 0, liked: false, createdAt: NOW + 1000, isBoosted: false, paymentStatus: 'unpaid', desc
+        });
+      }
+      e.target.reset(); selectedPostPhoto = '';
+      document.getElementById('postPhotoPreview').style.display = 'none';
+      document.getElementById('photoPickerHint').textContent = 'ફોટો પસંદ કરવા અહીં ટૅપ કરો (1 ફોટો)';
+      switchScreen('profile');
+      showToast('પોસ્ટ ઉમેરાઈ.');
+    }
+
+    function renderMessages() {
+      document.getElementById('storiesBar').innerHTML = storiesData.map(s => `
+        <div class="story" onclick="openStoryView('${s.id}')">
+          <div class="story-ring"><div class="story-inner">${s.owner.slice(0,2)}</div></div>
+          <span>${s.owner} ${s.pro ? '✓' : ''}</span>
+        </div>`).join('');
+      document.getElementById('chatThreads').innerHTML = chatRooms.map(c => `
+        <div class="card" onclick="openChat('${c.id}')">
+          <strong>${c.peer}</strong> ${c.pro ? '<span class="blue-tick">✓</span>' : ''}
+          <div style="font-size:11px;color:var(--muted);margin-top:3px;">${c.messages[c.messages.length - 1]?.text || ''}</div>
+        </div>`).join('');
+    }
+
+    function openStoryCreator() {
+      document.getElementById('sheetBody').innerHTML = `
+        <div class="modal-head"><h3 class="modal-title">નવી સ્ટોરી</h3><button type="button" class="close-btn" onclick="closeModal('sheetModal')">✕</button></div>
+        <form onsubmit="submitStory(event)" style="display:flex;flex-direction:column;gap:8px;">
+          <input type="text" class="input" id="storyText" required placeholder="સ્ટોરી ટેક્સ્ટ..." />
+          <button type="submit" class="btn-primary">સ્ટોરી પોસ્ટ કરો</button>
+        </form>`;
+      openModal('sheetModal');
+    }
+
+    function submitStory(e) {
+      e.preventDefault();
+      storiesData.unshift({ id: 's' + Date.now(), owner: APP_CONFIG.currentUser.name, pro: brokerPlan === 'Pro', type: 'text', text: document.getElementById('storyText').value.trim(), media: '', likes: 0, replies: [] });
+      closeModal('sheetModal'); renderMessages(); showToast('સ્ટોરી ઉમેરાઈ.');
+    }
+
+    function openStoryView(id) {
+      const s = storiesData.find(x => x.id === id); if (!s) return;
+      document.getElementById('sheetBody').innerHTML = `
+        <div class="modal-head"><h3 class="modal-title">${s.owner}</h3><button type="button" class="close-btn" onclick="closeModal('sheetModal')">✕</button></div>
+        <p style="font-size:13px;">${s.text}</p>`;
+      openModal('sheetModal');
+    }
+
+    function startChat(peer, pro, ref) {
+      let room = chatRooms.find(c => c.peer === peer);
+      if (!room) { room = { id: 'c' + Date.now(), peer, pro, ref, messages: [] }; chatRooms.unshift(room); }
+      openChat(room.id);
+    }
+
+    function openChat(id) {
+      activeChatId = id;
+      const room = id === 'ai' ? { peer: 'સ્વપભૂમિ AI', ref: 'બદલા % અને જમીન સલાહ', messages: [{ from: 'them', text: 'બદલા/રોકડા ટકાવારી વિશે પૂછો.' }] } : chatRooms.find(c => c.id === id);
+      if (!room) return;
+      document.getElementById('chatPeerName').textContent = room.peer;
+      document.getElementById('chatRefInfo').textContent = room.ref;
+      document.getElementById('chatBox').innerHTML = room.messages.map(m => `<div class="bubble ${m.from === 'me' ? 'me' : 'them'}">${m.text}</div>`).join('');
+      openModal('chatModal');
+    }
+
+    function sendChatMsg(e) {
+      e.preventDefault();
+      const inp = document.getElementById('chatInput'); const txt = inp.value.trim(); if (!txt) return;
+      if (activeChatId === 'ai') {
+        document.getElementById('chatBox').innerHTML += `<div class="bubble me">${txt}</div><div class="bubble them">દસ્તાવેજ અને Google Maps લોકેશન ચકાસીને ડીલ આગળ વધારો.</div>`;
+      } else {
+        const room = chatRooms.find(c => c.id === activeChatId);
+        if (room) { room.messages.push({ from: 'me', text: txt }); openChat(activeChatId); }
+      }
+      inp.value = '';
+    }
+
+    function selectBrokerPlan(plan) {
+      brokerPlan = plan; syncLabels();
+      document.getElementById('postQuotaBadge').textContent = plan === 'Pro' ? 'Pro • Unlimited' : 'Basic • 20/મહિને';
+      renderProfile(); showToast(`${plan} પ્લાન સક્રિય.`);
+    }
+
+    function openEditProfileModal() {
+      document.getElementById('sheetBody').innerHTML = `
+        <div class="modal-head"><h3 class="modal-title">My Profile &amp; Bio</h3><button type="button" class="close-btn" onclick="closeModal('sheetModal')">✕</button></div>
+        <form onsubmit="saveProfile(event)" style="display:flex;flex-direction:column;gap:8px;">
+          <label class="field-label">પ્રોફાઇલ ફોટો</label>
+          <input type="file" class="input" id="editProfilePhoto" accept="image/*" />
+          <label class="field-label">નામ</label>
+          <input type="text" class="input" id="editName" value="${APP_CONFIG.currentUser.name}" required />
+          <label class="field-label">પેમેન્ટ / સંપર્ક નંબર (માત્ર Admin માટે — પબ્લિકમાં બતાવાશે નહીં)</label>
+          <input type="tel" class="input" id="editPrivatePhone" value="${APP_CONFIG.currentUser.privateContactPhone}" placeholder="10 આંકડાનો નંબર (વૈકલ્પિક)" />
+          <label class="field-label">બાયો</label>
+          <textarea class="textarea" id="editBio" rows="3">${APP_CONFIG.currentUser.bio}</textarea>
+          <button type="submit" class="btn-primary">સાચવો</button>
+        </form>`;
+      openModal('sheetModal');
+    }
+
+    function saveProfile(e) {
+      e.preventDefault();
+      const newName = document.getElementById('editName').value.trim();
+      const newBio = document.getElementById('editBio').value.trim();
+      const newPhone = document.getElementById('editPrivatePhone').value.trim();
+      const photoFile = document.getElementById('editProfilePhoto').files?.[0];
+      const apply = photoUrl => {
+        APP_CONFIG.currentUser.name = newName;
+        APP_CONFIG.currentUser.bio = newBio;
+        APP_CONFIG.currentUser.privateContactPhone = newPhone;
+        if (photoUrl) APP_CONFIG.currentUser.photo = photoUrl;
+        [...marketPosts, ...landPosts].forEach(p => { if (p.isOwner) { p.owner = newName; if (photoUrl) p.ownerPhoto = photoUrl; } });
+        closeModal('sheetModal'); renderProfile(); showToast('પ્રોફાઇલ અપડેટ થઈ.');
+      };
+      if (!photoFile) return apply('');
+      const r = new FileReader(); r.onload = ev => apply(ev.target.result); r.readAsDataURL(photoFile);
+    }
+
+    function toggleAdminPanel() {
+      const el = document.getElementById('adminDrawer');
+      el.style.display = el.style.display === 'none' ? 'block' : 'none';
+      renderAdminRecords();
+    }
+
+    function renderAdminRecords() {
+      const phone = APP_CONFIG.currentUser.privateContactPhone || 'નોંધાયેલ નથી';
+      document.getElementById('adminUserRecords').innerHTML = `
+        <div class="admin-row">
+          <div style="font-size:12px;font-weight:800;color:var(--gold-bright);">${APP_CONFIG.currentUser.name} (${APP_CONFIG.currentUser.username})</div>
+          <div style="font-size:11.5px;color:var(--cyan);margin-top:3px;">Private Payment/Contact Phone: ${phone}</div>
+          <div class="meta-note">Plan: ${brokerPlan} • Posts: ${[...marketPosts,...landPosts].filter(p=>p.isOwner).length}</div>
+        </div>`;
+    }
+
+    function openAccountDeletionModal() {
+      document.getElementById('sheetBody').innerHTML = `
+        <div class="modal-head"><h3 class="modal-title">Account &amp; Data Deletion</h3><button type="button" class="close-btn" onclick="closeModal('sheetModal')">✕</button></div>
+        <p style="font-size:12.5px;color:#cbd5e1;line-height:1.6;">
+          Google Play Store નીતિ મુજબ તમે તમારી પોસ્ટ્સ, ફોટો અને Admin પાસે નોંધાયેલ સંપર્ક નંબર દૂર કરવાની વિનંતી કરી શકો છો.
+        </p>
+        <button type="button" class="mini-btn danger" style="width:100%;padding:11px;" onclick="clearPrivatePhoneRecord()">નોંધાયેલ નંબર અને મારી પોસ્ટ્સ સાફ કરો</button>`;
+      openModal('sheetModal');
+    }
+
+    function clearPrivatePhoneRecord() {
+      APP_CONFIG.currentUser.privateContactPhone = '';
+      marketPosts = marketPosts.filter(p => !p.isOwner);
+      landPosts = landPosts.filter(p => !p.isOwner);
+      closeModal('sheetModal'); renderProfile(); showToast('ખાનગી નંબર અને તમારી પોસ્ટ્સ દૂર થઈ.');
+    }
+
+    function renderProfile() {
+      const box = document.getElementById('profileAvatarBox');
+      box.innerHTML = APP_CONFIG.currentUser.photo
+        ? `<img src="${APP_CONFIG.currentUser.photo}" style="width:100%;height:100%;border-radius:50%;object-fit:cover;" alt="Avatar" />`
+        : (APP_CONFIG.currentUser.name || 'NV').slice(0, 2).toUpperCase();
+      document.getElementById('profileNameText').textContent = APP_CONFIG.currentUser.name;
+      document.getElementById('profileTick').style.display = brokerPlan === 'Pro' ? 'inline-flex' : 'none';
+      document.getElementById('profileBioText').textContent = APP_CONFIG.currentUser.bio;
+      document.getElementById('profilePrivatePhoneNote').textContent = APP_CONFIG.currentUser.privateContactPhone
+        ? 'પેમેન્ટ/સંપર્ક નંબર: નોંધાયેલ છે (માત્ર Admin માટે)'
+        : 'પેમેન્ટ/સંપર્ક નંબર: નોંધાયેલ નથી (માત્ર Admin માટે)';
+
+      const all = [...marketPosts, ...landPosts]; const mine = all.filter(p => p.isOwner);
+      const totalLikes = all.reduce((s, p) => s + (p.likes || 0), 0);
+      document.getElementById('statPosts').textContent = mine.length;
+      document.getElementById('statLikes').textContent = totalLikes;
+      document.getElementById('statRank').textContent = totalLikes > 40 ? '#1' : '#2';
+      document.getElementById('profilePostsList').innerHTML = mine.length ? mine.map(p => renderPostCard(p, p.dealType ? 'market' : 'land')).join('') : '<div class="panel" style="color:var(--muted);">તમારી હજી કોઈ પોસ્ટ નથી.</div>';
+      if (document.getElementById('adminDrawer').style.display !== 'none') renderAdminRecords();
+    }
+
+    function openNotificationsSheet() {
+      document.getElementById('sheetBody').innerHTML = `<div class="modal-head"><h3 class="modal-title">નોટિફિકેશન</h3><button type="button" class="close-btn" onclick="closeModal('sheetModal')">✕</button></div><div class="panel">નવી ફોલો રિક્વેસ્ટ અને મેસેજ અપડેટ્સ અહીં દેખાશે.</div>`;
+      openModal('sheetModal');
+    }
+    function openPrivacyModal() {
+      document.getElementById('sheetBody').innerHTML = `
+        <div class="modal-head"><h3 class="modal-title">Privacy Policy &amp; Data Safety</h3><button type="button" class="close-btn" onclick="closeModal('sheetModal')">✕</button></div>
+        <p style="font-size:12.5px;color:#cbd5e1;line-height:1.6;">
+          પબ્લિક ફીડ, કાર્ડ, ચેટ કે શેરમાં મોબાઈલ નંબર જાહેર થતો નથી. My Profile માં આપેલ સંપર્ક નંબર માત્ર Admin verification અને પેમેન્ટ પૂછપરછ માટે સંગ્રહાય છે.
+        </p>`;
+      openModal('sheetModal');
+    }
+    function refreshCurrentFeed() {
+      if (activeScreen === 'marketplace') renderMarketplace();
+      if (activeScreen === 'land') renderLand();
+      if (activeScreen === 'profile') renderProfile();
+      showToast('ફીડ રિફ્રેશ થયું.');
+    }
+    function openModal(id) { document.getElementById(id).classList.add('open'); }
+    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+    syncLabels();
+    setPostMode('market');
+    loadManifest();
+  </script>
+</body>
+</html>
